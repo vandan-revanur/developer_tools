@@ -1,0 +1,37 @@
+# .pre-commit-hooks.yaml
+#
+# Makes this repo a proper pre-commit hook source.
+# Reference it in any project's .pre-commit-config.yaml:
+#
+#   - repo: https://github.com/<you>/developer_tools
+#     rev: v1.0.0
+#     hooks:
+#       - id: bazel-affected-tests
+#       - id: bazel-full-unit-tests          # optional: override target via args
+#         args: ["//my/custom/unit/..."]
+
+- id: bazel-affected-tests
+  name: "Bazel: pruned testing — run only affected py_test targets"
+  description: >
+    Uses `bazel query rdeps()` to find and run only the py_test targets
+    transitively affected by staged Python files. All other targets are served
+    from Bazel's content-addressed cache — zero rebuild cost.
+    Works for any Bazel Python workspace; no hardcoded paths.
+  language: script
+  entry: hooks/bazel_affected_tests.sh
+  pass_filenames: false
+  files: \.py$
+  stages: [pre-commit]
+
+- id: bazel-full-unit-tests
+  name: "Bazel: full unit suite (pre-push)"
+  description: >
+    Runs `bazel test <target>` before every push. Near-instant when the Bazel
+    cache is warm from prior commits (the bazel-affected-tests hook keeps it warm).
+    Target defaults to //tests/unit/... — override via args: ["//custom/..."].
+  language: script
+  entry: hooks/bazel_full_unit_tests.sh
+  pass_filenames: false
+  files: \.py$
+  stages: [pre-push]
+

@@ -1,0 +1,33 @@
+# developer_tools/.gitignore
+
+# Explicitly track this dotfile — the global ~/.gitignore ignores all .* files,
+# but .pre-commit-hooks.yaml MUST be committed for this repo to work as a
+# pre-commit hook source (other projects reference it via repo: https://...).
+!.pre-commit-hooks.yaml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# pre-commit cache
+.pre-commit-cache/
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit these
+*.pem
+*.key
+.env
+.env.*
+secrets/
+
