@@ -1,0 +1,72 @@
+# dotfiles/git/gitconfig_shared
+#
+# Portable git settings — safe to version and share across machines.
+# EXCLUDES: [user], [credential], machine-specific [core] paths.
+#
+# To activate on a new machine, run dotfiles/install.sh, or manually:
+#   git config --global include.path ~/path/to/developer_tools/dotfiles/git/gitconfig_shared
+
+[pull]
+    rebase = true
+
+[rebase]
+    autosquash = false
+
+[color]
+    ui = auto
+
+[color "branch"]
+    current = yellow bold
+    local   = green bold
+    remote  = cyan bold
+
+[color "diff"]
+    meta      = yellow bold
+    frag      = magenta bold
+    old       = red bold
+    new       = green bold
+    whitespace = red reverse
+
+[color "status"]
+    added     = green bold
+    changed   = yellow bold
+    untracked = red bold
+
+[alias]
+    # ── Basics ────────────────────────────────────────────────────────────────
+    st  = status -s
+    cl  = clone
+    ci  = commit
+    co  = checkout
+    br  = branch
+    r   = reset
+    cp  = cherry-pick
+    gr  = grep -Ii
+    su  = branch --set-upstream-to=origin/master
+
+    # ── Log / history ─────────────────────────────────────────────────────────
+    lg  = log --oneline --graph --decorate --all
+    ll  = log --oneline --decorate -20
+    who = shortlog -s --
+
+    # ── Diff helpers ──────────────────────────────────────────────────────────
+    ds  = diff --staged
+    dc  = diff --cached
+
+    # ── Undo / fixup ─────────────────────────────────────────────────────────
+    undo   = reset HEAD~1 --mixed
+    amend  = commit --amend --no-edit
+    unstage = reset HEAD --
+
+    # ── Stash ─────────────────────────────────────────────────────────────────
+    sl  = stash list
+    sp  = stash pop
+    ss  = stash save
+
+    # ── Remote ────────────────────────────────────────────────────────────────
+    pf  = push --force-with-lease
+    up  = pull --rebase --autostash
+
+    # ── Convenience ───────────────────────────────────────────────────────────
+    aliases = config --get-regexp '^alias\.'
+

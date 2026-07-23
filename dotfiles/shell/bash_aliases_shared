@@ -1,0 +1,107 @@
+# dotfiles/shell/bash_aliases_shared
+#
+# Portable shell aliases — safe to version and share across machines.
+# EXCLUDES: aliases with absolute paths tied to a specific machine/project.
+#
+# To activate on a new machine, run dotfiles/install.sh, or manually:
+#   echo "source ~/path/to/developer_tools/dotfiles/shell/bash_aliases_shared" >> ~/.bash_aliases
+
+# ── Navigation ────────────────────────────────────────────────────────────────
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# ── ls quality-of-life ────────────────────────────────────────────────────────
+# GNU ls (Linux / macOS with brew install coreutils) uses --color=auto
+# BSD ls (macOS native) uses -G for colour; no --color flag
+if ls --color=auto &>/dev/null 2>&1; then
+  alias ll='ls -alFh --color=auto'
+  alias la='ls -A --color=auto'
+  alias l='ls -CF --color=auto'
+  alias lt='ls -alFht --color=auto'          # sort by time, newest first
+  alias lS='ls -alFhS --color=auto'          # sort by size, largest first
+else
+  alias ll='ls -alFhG'
+  alias la='ls -AG'
+  alias l='ls -CFG'
+  alias lt='ls -alFhtG'                      # sort by time, newest first
+  alias lS='ls -alFhSG'                      # sort by size, largest first
+fi
+
+# ── Disk / filesystem ─────────────────────────────────────────────────────────
+# sort -h (human-readable sort) is GNU-only; BSD sort doesn't support it
+if sort --version &>/dev/null 2>&1; then
+  alias show_disk_space='du -hs * | sort -h'
+else
+  alias show_disk_space='du -hs * | sort'
+fi
+alias df='df -h'
+# 'free' is Linux-only; macOS equivalent is vm_stat
+if command -v free &>/dev/null; then
+  alias free='free -h'
+else
+  alias free='vm_stat'
+fi
+
+# ── grep helpers ──────────────────────────────────────────────────────────────
+alias grep='grep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
+
+# ── Python ────────────────────────────────────────────────────────────────────
+# Use 'tr' instead of 'echo -e' — works in bash, zsh, macOS, and Linux
+alias pprint_pypath='echo "${PYTHONPATH}" | tr ":" "\n"'
+alias py='python3'
+alias pip='pip3'
+alias venv='python3 -m venv'
+
+# ── Git shortcuts (shell-level) ───────────────────────────────────────────────
+# Most git aliases live in dotfiles/git/gitconfig_shared, but a few common
+# multi-command flows work better as shell functions.
+
+# Switch to main/master, pull latest, and stash current work first
+gitm() {
+  local default_branch
+  default_branch=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null \
+                   | sed 's|.*/||' || echo "master")
+  git stash && git checkout "${default_branch}" && git pull
+}
+
+# Create a new branch from a clean pull of the default branch
+gnb() {
+  if [[ -z "$1" ]]; then
+    echo "Usage: gnb <branch-name>"; return 1
+  fi
+  local default_branch
+  default_branch=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null \
+                   | sed 's|.*/||' || echo "master")
+  git checkout "${default_branch}" && git pull && git checkout -b "$1"
+}
+
+# ── Config editing meta-aliases ───────────────────────────────────────────────
+alias open_gitconfig='${EDITOR:-nano} ~/.gitconfig'
+
+if [[ -n "$ZSH_VERSION" ]]; then
+  alias open_aliases='${EDITOR:-nano} ~/.zshrc'
+  alias source_aliases='source ~/.zshrc'
+  alias open_bashrc='${EDITOR:-nano} ~/.zshrc'
+  alias source_bashrc='source ~/.zshrc'
+else
+  alias open_aliases='${EDITOR:-nano} ~/.bash_aliases'
+  alias source_aliases='source ~/.bash_aliases'
+  alias open_bashrc='${EDITOR:-nano} ~/.bashrc'
+  alias source_bashrc='source ~/.bashrc'
+fi
+
+# ── Misc utilities ────────────────────────────────────────────────────────────
+# Use 'tr' instead of 'echo -e' for portability across bash/zsh/macOS/Linux
+alias path='echo "${PATH}" | tr ":" "\n"'
+# 'ss' is Linux-only; macOS uses netstat
+if command -v ss &>/dev/null; then
+  alias ports='ss -tulnp'                    # show listening ports (Linux)
+else
+  alias ports='netstat -an | grep -i listen' # show listening ports (macOS)
+fi
+alias myip='curl -s ifconfig.me'
+alias weather='curl -s wttr.in'
+alias timestamp='date +"%Y%m%d_%H%M%S"'
