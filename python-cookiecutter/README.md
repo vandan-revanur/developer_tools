@@ -18,17 +18,17 @@ A [Cookiecutter](https://cookiecutter.readthedocs.io/) template for Python proje
 
 ## Using this cookiecutter in a **fresh** repo
 
-### One-command setup (recommended)
+### ⚡ One command — no local clone required (recommended)
 
-`setup.sh` handles every step automatically — prerequisites, project generation,
-bootstrapping, and git initialisation.
+`bootstrap.sh` clones `developer_tools` into a temporary directory, runs
+`setup.sh`, then cleans up.  You only need `bash`, `git`, and `curl`.
 
 ```bash
-# Interactive (guided prompts for every field):
-./setup.sh
+# Interactive — prompts for every field:
+bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh)
 
-# Fully non-interactive:
-./setup.sh \
+# Fully non-interactive — supply everything as flags:
+bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) \
   --project-name "My Python Project" \
   --project-slug my-python-project \
   --package-name my_python_project \
@@ -39,10 +39,42 @@ bootstrapping, and git initialisation.
   --git-remote git@github.com:<org>/my-python-project.git
 
 # Preview what would happen without making any changes:
-./setup.sh --dry-run
+bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) --dry-run
+
+# Pin to a specific release tag:
+DEVELOPER_TOOLS_REF=v1.0.0 bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh)
 ```
 
-**Available flags**
+**What `bootstrap.sh` does:**
+
+1. Shallow-clones `developer_tools` to a temp directory.
+2. Delegates immediately to `setup.sh` inside that clone, forwarding all flags.
+3. `setup.sh` then handles everything end-to-end (see below).
+4. The temp clone is deleted automatically on exit.
+
+**Environment variable overrides for `bootstrap.sh`:**
+
+| Variable | Default | Description |
+|---|---|---|
+| `DEVELOPER_TOOLS_REPO` | `https://github.com/vandan-revanur/developer_tools.git` | Override the source repo (e.g. a fork) |
+| `DEVELOPER_TOOLS_REF` | `main` | Branch, tag, or SHA to check out |
+
+---
+
+### What `setup.sh` does (end-to-end)
+
+Once the repo is available (either cloned by `bootstrap.sh` or already on disk),
+`setup.sh` performs every step automatically:
+
+1. Checks for **uv** and **cookiecutter** — installs them if missing.
+2. Collects project variables (flags take precedence; missing values are prompted).
+3. Runs `cookiecutter` to generate the project directory.
+4. Inside the new project: `uv sync`, `detect-secrets scan`, installs pre-commit
+   hooks for both `pre-commit` and `pre-push` stages.
+5. Smoke-test pass: `pre-commit run --all-files` + `pytest`.
+6. `git init` + initial commit; optionally `git remote add origin` + `git push`.
+
+**Available flags** (all flags work identically whether you call `bootstrap.sh` or `setup.sh` directly):
 
 | Flag | Description | Default |
 |------|-------------|---------|
@@ -58,21 +90,36 @@ bootstrapping, and git initialisation.
 | `--no-verify` | Skip the pre-commit + pytest smoke tests | off |
 | `--dry-run` | Print what would happen; make no changes | off |
 
-What the script does, in order:
+---
 
-1. Checks for **uv** and **cookiecutter** — installs them automatically if missing.
-2. Collects project variables (flags take precedence; missing values are prompted).
-3. Runs `cookiecutter` to generate the project directory.
-4. Inside the new project: runs `uv sync`, initialises the `detect-secrets` baseline,
-   and installs pre-commit hooks for both `pre-commit` and `pre-push` stages.
-5. Runs a smoke-test pass (`pre-commit run --all-files` + `pytest`).
-6. Runs `git init` + initial commit, and optionally pushes to a remote.
+### Alternative: run `setup.sh` from a local clone
+
+If you already have `developer_tools` cloned:
+
+```bash
+cd /path/to/developer_tools/python-cookiecutter
+
+# Interactive:
+./setup.sh
+
+# Non-interactive:
+./setup.sh \
+  --project-name "My Python Project" \
+  --project-slug my-python-project \
+  --package-name my_python_project \
+  --description  "A short description" \
+  --author       "Your Name" \
+  --python-version 3.11 \
+  --coverage-threshold 90 \
+  --git-remote git@github.com:<org>/my-python-project.git
+```
 
 ---
 
-### Manual setup (step-by-step)
+### Manual setup (step-by-step reference)
 
-If you prefer to run each step yourself:
+<details>
+<summary>Expand if you prefer to run each step yourself</summary>
 
 #### 1. Install cookiecutter
 
@@ -86,7 +133,7 @@ uv tool install cookiecutter
 # From the developer_tools repo root:
 cookiecutter /path/to/developer_tools/python-cookiecutter
 
-# Or directly from GitHub (once pushed):
+# Or directly from GitHub:
 cookiecutter gh:vandan-revanur/developer_tools --directory python-cookiecutter
 ```
 
@@ -106,18 +153,10 @@ You will be prompted for:
 
 ```bash
 cd my-python-project
-
-# Create virtual environment + install dev dependencies
 uv sync
-
-# Initialise detect-secrets baseline
 uv run detect-secrets scan > .secrets.baseline
-
-# Install pre-commit hooks (runs on git commit + git push)
 uv run pre-commit install --install-hooks
 uv run pre-commit install --hook-type pre-push
-
-# Verify everything passes
 uv run pre-commit run --all-files
 uv run pytest tests/unit/ -n auto --cov=my_python_project
 ```
@@ -131,6 +170,8 @@ git commit -m "chore: initial project scaffold from python-cookiecutter"
 git remote add origin git@github.com:<org>/<repo>.git
 git push -u origin main
 ```
+
+</details>
 
 ---
 

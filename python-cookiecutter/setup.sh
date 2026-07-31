@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
-# setup.sh — one-command bootstrap for python-cookiecutter
+# setup.sh — full bootstrap for python-cookiecutter
 #
-# Usage:
+# Normally invoked via bootstrap.sh (no local clone needed):
+#
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) [OPTIONS]
+#
+# Can also be run directly if developer_tools is already cloned:
+#
 #   ./setup.sh [OPTIONS]
 #
 # Options:
@@ -249,5 +254,6 @@ success "🎉  ${BOLD}${OPT_PROJECT_SLUG}${RESET} is ready!"
 if ! $OPT_DRY_RUN; then
   echo -e "    ${CYAN}cd ${PROJECT_DIR}${RESET}"
 fi
+
 
 
