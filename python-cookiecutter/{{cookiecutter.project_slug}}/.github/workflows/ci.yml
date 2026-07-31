@@ -7,8 +7,11 @@ on:
 
 jobs:
   # ── Job 1: lint (fast — blocks everything else if it fails) ──────────────────
+  # Runs pre-commit hooks directly so CI uses the exact same ruff version and
+  # config as local development — no drift between the two.
+  # SKIP the pytest hooks (testmon/xdist): those run in the dedicated test jobs.
   lint:
-    name: Lint & type-check
+    name: Lint & format (pre-commit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,12 +21,11 @@ jobs:
           version: "latest"
           python-version: "{{cookiecutter.python_version}}"
 
-      - name: Install dependencies
+      - name: Install dependencies (includes pre-commit)
         run: uv sync
 
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy {{cookiecutter.package_name}}/
+      - name: Run pre-commit hooks
+        run: SKIP=pytest-testmon,pytest-xdist-full-unit uv run pre-commit run --all-files
 
   # ── Job 2: unit tests (parallel with xdist) ──────────────────────────────────
   unit:
