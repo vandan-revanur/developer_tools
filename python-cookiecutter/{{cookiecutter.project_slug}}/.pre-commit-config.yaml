@@ -1,0 +1,55 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.0
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  # ── Affected-test selection (pre-commit) + full suite (pre-push) ─────────────
+  #
+  # pytest-testmon (pre-commit):
+  #   Coverage-based: tracks which source lines each test executed.
+  #   On re-run, skips tests whose covered lines haven't changed.
+  #   NOTE: incompatible with -n (xdist) — runs serially on affected tests only.
+  #
+  #   First run (fresh clone): full suite once to build .testmondata DB.
+  #   All subsequent runs: only affected tests.
+  #
+  # pytest-xdist (pre-push):
+  #   Runs the FULL unit suite in parallel across all CPU cores.
+  #   Authoritative green-light before the push lands in CI.
+  #
+  - repo: local
+    hooks:
+      - id: pytest-testmon
+        name: "pytest-testmon: run only affected unit tests"
+        language: system
+        entry: uv run pytest tests/unit --testmon
+        pass_filenames: false
+        types: [python]
+        stages: [pre-commit]
+
+      - id: pytest-xdist-full-unit
+        name: "pytest-xdist: full unit suite in parallel (pre-push)"
+        language: system
+        entry: uv run pytest tests/unit -n auto
+        pass_filenames: false
+        types: [python]
+        stages: [pre-push]
+

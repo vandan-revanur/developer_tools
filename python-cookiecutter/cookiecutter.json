@@ -1,0 +1,10 @@
+{
+  "project_name": "My Python Project",
+  "project_slug": "my-python-project",
+  "package_name": "my_python_project",
+  "description": "A short description of the project",
+  "author": "Your Name",
+  "python_version": "3.11",
+  "coverage_threshold": "90"
+}
+
