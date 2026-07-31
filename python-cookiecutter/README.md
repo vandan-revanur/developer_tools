@@ -18,15 +18,69 @@ A [Cookiecutter](https://cookiecutter.readthedocs.io/) template for Python proje
 
 ## Using this cookiecutter in a **fresh** repo
 
-### 1. Install cookiecutter
+### One-command setup (recommended)
+
+`setup.sh` handles every step automatically — prerequisites, project generation,
+bootstrapping, and git initialisation.
 
 ```bash
-pip install cookiecutter
-# or via uv:
+# Interactive (guided prompts for every field):
+./setup.sh
+
+# Fully non-interactive:
+./setup.sh \
+  --project-name "My Python Project" \
+  --project-slug my-python-project \
+  --package-name my_python_project \
+  --description  "A short description" \
+  --author       "Your Name" \
+  --python-version 3.11 \
+  --coverage-threshold 90 \
+  --git-remote git@github.com:<org>/my-python-project.git
+
+# Preview what would happen without making any changes:
+./setup.sh --dry-run
+```
+
+**Available flags**
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `--project-name NAME` | Human-readable project name | prompted |
+| `--project-slug SLUG` | Directory / repo name (kebab-case) | derived from name |
+| `--package-name PKG` | Python package name (snake_case) | derived from slug |
+| `--description DESC` | One-line description | prompted |
+| `--author AUTHOR` | Author name | `git config user.name` |
+| `--python-version VER` | Minimum Python version | `3.11` |
+| `--coverage-threshold N` | Minimum coverage % | `90` |
+| `--output-dir DIR` | Where to create the project | `.` (current dir) |
+| `--git-remote URL` | Add remote `origin` and push | *(skip)* |
+| `--no-verify` | Skip the pre-commit + pytest smoke tests | off |
+| `--dry-run` | Print what would happen; make no changes | off |
+
+What the script does, in order:
+
+1. Checks for **uv** and **cookiecutter** — installs them automatically if missing.
+2. Collects project variables (flags take precedence; missing values are prompted).
+3. Runs `cookiecutter` to generate the project directory.
+4. Inside the new project: runs `uv sync`, initialises the `detect-secrets` baseline,
+   and installs pre-commit hooks for both `pre-commit` and `pre-push` stages.
+5. Runs a smoke-test pass (`pre-commit run --all-files` + `pytest`).
+6. Runs `git init` + initial commit, and optionally pushes to a remote.
+
+---
+
+### Manual setup (step-by-step)
+
+If you prefer to run each step yourself:
+
+#### 1. Install cookiecutter
+
+```bash
 uv tool install cookiecutter
 ```
 
-### 2. Generate the project
+#### 2. Generate the project
 
 ```bash
 # From the developer_tools repo root:
@@ -48,7 +102,7 @@ You will be prompted for:
 | `python_version` | `3.11` | Minimum Python version |
 | `coverage_threshold` | `90` | Minimum coverage % (CI fails below this) |
 
-### 3. Bootstrap the generated project
+#### 3. Bootstrap the generated project
 
 ```bash
 cd my-python-project
@@ -68,7 +122,7 @@ uv run pre-commit run --all-files
 uv run pytest tests/unit/ -n auto --cov=my_python_project
 ```
 
-### 4. Initialise git and push
+#### 4. Initialise git and push
 
 ```bash
 git init
