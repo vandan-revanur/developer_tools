@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# testmon — per-developer local DB, not committed
+.testmondata
+
+# Secrets / env
+.env
+# .secrets.baseline is intentionally committed (detect-secrets requires it)
+
+# IDE
+.idea/
+.vscode/
+
