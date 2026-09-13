@@ -1,2 +1,2 @@
-"""Integration tests — replace with cross-component tests."""
+"""Integration tests. Replace with cross-component tests."""
 

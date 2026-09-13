@@ -1,2 +1,2 @@
-"""{{cookiecutter.project_name}} — top-level package."""
+"""{{cookiecutter.project_name}}: top-level package."""
 

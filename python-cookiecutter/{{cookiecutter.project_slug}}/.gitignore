@@ -13,7 +13,7 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# testmon — per-developer local DB, not committed
+# testmon: per-developer local DB, not committed
 .testmondata
 
 # Secrets / env
@@ -24,3 +24,12 @@ htmlcov/
 .idea/
 .vscode/
 
+# Explicitly track dotfiles this project needs. A global ~/.gitignore with a
+# blanket ".*" rule (common legacy pattern from old Java/IDE templates) would
+# otherwise silently exclude these from every fresh repo.
+!.editorconfig
+!.pre-commit-config.yaml
+!.secrets.baseline
+!.gitignore
+!.github/
+!.github/**
