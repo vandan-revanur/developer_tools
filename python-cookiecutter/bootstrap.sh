@@ -4,7 +4,7 @@
 #
 # Run without cloning the repo first:
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) [OPTIONS]
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh) [OPTIONS]
 #
 # All OPTIONS are forwarded verbatim to setup.sh.  See setup.sh --help (or
 # the README) for the full flag reference.
@@ -13,14 +13,14 @@
 #   DEVELOPER_TOOLS_REPO   Override the source repo URL
 #                          (default: https://github.com/vandan-revanur/developer_tools.git)
 #   DEVELOPER_TOOLS_REF    Branch / tag / SHA to checkout
-#                          (default: main)
+#                          (default: master)
 #
 # Examples:
 #   # Interactive — prompts for every field:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh)
 #
 #   # Fully non-interactive:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) \
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh) \
 #     --project-name "My Project" \
 #     --project-slug my-project \
 #     --package-name my_project \
@@ -31,7 +31,7 @@
 #     --git-remote git@github.com:<org>/my-project.git
 #
 #   # Dry-run (nothing is created):
-#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) --dry-run
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh) --dry-run
 #
 #   # Pin to a specific release:
 #   DEVELOPER_TOOLS_REF=v1.2.0 bash <(curl -fsSL ...)
@@ -39,7 +39,7 @@
 set -euo pipefail
 
 REPO="${DEVELOPER_TOOLS_REPO:-https://github.com/vandan-revanur/developer_tools.git}"
-REF="${DEVELOPER_TOOLS_REF:-main}"
+REF="${DEVELOPER_TOOLS_REF:-master}"
 
 # ── colours (best-effort — bootstrap output is minimal) ──────────────────────
 if [[ -t 1 ]]; then

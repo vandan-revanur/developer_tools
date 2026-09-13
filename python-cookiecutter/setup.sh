@@ -4,7 +4,7 @@
 #
 # Normally invoked via bootstrap.sh (no local clone needed):
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) [OPTIONS]
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh) [OPTIONS]
 #
 # Can also be run directly if developer_tools is already cloned:
 #
