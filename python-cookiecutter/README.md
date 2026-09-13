@@ -25,10 +25,10 @@ A [Cookiecutter](https://cookiecutter.readthedocs.io/) template for Python proje
 
 ```bash
 # Interactive — prompts for every field:
-bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh)
 
 # Fully non-interactive — supply everything as flags:
-bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) \
+bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh) \
   --project-name "My Python Project" \
   --project-slug my-python-project \
   --package-name my_python_project \
@@ -39,10 +39,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_too
   --git-remote git@github.com:<org>/my-python-project.git
 
 # Preview what would happen without making any changes:
-bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh) --dry-run
+bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh) --dry-run
 
 # Pin to a specific release tag:
-DEVELOPER_TOOLS_REF=v1.0.0 bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/main/python-cookiecutter/bootstrap.sh)
+DEVELOPER_TOOLS_REF=v1.0.0 bash <(curl -fsSL https://raw.githubusercontent.com/vandan-revanur/developer_tools/master/python-cookiecutter/bootstrap.sh)
 ```
 
 **What `bootstrap.sh` does:**
@@ -57,7 +57,7 @@ DEVELOPER_TOOLS_REF=v1.0.0 bash <(curl -fsSL https://raw.githubusercontent.com/v
 | Variable | Default | Description |
 |---|---|---|
 | `DEVELOPER_TOOLS_REPO` | `https://github.com/vandan-revanur/developer_tools.git` | Override the source repo (e.g. a fork) |
-| `DEVELOPER_TOOLS_REF` | `main` | Branch, tag, or SHA to check out |
+| `DEVELOPER_TOOLS_REF` | `master` | Branch, tag, or SHA to check out |
 
 ---
 
