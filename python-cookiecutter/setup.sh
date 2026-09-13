@@ -194,29 +194,33 @@ run cookiecutter "$SCRIPT_DIR" \
 
 success "Project generated at ${PROJECT_DIR}"
 
-# ── step 4: bootstrap the generated project ───────────────────────────────────
-step "Bootstrapping project"
+# ── step 4: initialise git (must exist before detect-secrets / pre-commit) ────
+step "Initialising git repository"
 
 if ! $OPT_DRY_RUN; then
   cd "$PROJECT_DIR"
 fi
+run git init
 
-# 4a. create venv + install dev deps
+# ── step 5: bootstrap the generated project ───────────────────────────────────
+step "Bootstrapping project"
+
+# 5a. create venv + install dev deps
 info "Running: uv sync"
 run uv sync
 
-# 4b. initialise detect-secrets baseline
+# 5b. initialise detect-secrets baseline
 info "Running: detect-secrets scan"
 run uv run detect-secrets scan --baseline .secrets.baseline
 
-# 4c. install pre-commit hooks
+# 5c. install pre-commit hooks
 info "Installing pre-commit hooks (pre-commit + pre-push stages)"
 run uv run pre-commit install --install-hooks
 run uv run pre-commit install --hook-type pre-push
 
 success "Bootstrap complete"
 
-# ── step 5: smoke tests (optional) ────────────────────────────────────────────
+# ── step 6: smoke tests (optional) ────────────────────────────────────────────
 if ! $OPT_NO_VERIFY; then
   step "Running smoke tests"
 
@@ -229,23 +233,36 @@ if ! $OPT_NO_VERIFY; then
   success "Smoke tests done"
 fi
 
-# ── step 6: git init ──────────────────────────────────────────────────────────
-step "Initialising git repository"
+# ── step 7: initial commit ────────────────────────────────────────────────────
+step "Creating initial commit"
 
-run git init
+# The pre-commit hook may auto-fix files on first run (e.g. end-of-file-fixer).
+# That makes the first commit attempt fail by design, so retry once after re-staging.
 run git add .
-run git commit -m "chore: initial project scaffold from python-cookiecutter"
+if ! $OPT_DRY_RUN; then
+  if ! git commit -m "chore: initial project scaffold from python-cookiecutter"; then
+    warn "pre-commit auto-fixed files on first attempt, re-staging and retrying commit"
+    git add .
+    git commit -m "chore: initial project scaffold from python-cookiecutter"
+  fi
+else
+  run git commit -m "chore: initial project scaffold from python-cookiecutter"
+fi
+
+# Use the branch name git init actually created (depends on the user's
+# init.defaultBranch config) instead of assuming "main".
+CURRENT_BRANCH="$(git branch --show-current 2>/dev/null || echo main)"
 
 if [[ -n "$OPT_GIT_REMOTE" ]]; then
   run git remote add origin "$OPT_GIT_REMOTE"
-  info "Pushing to origin main..."
-  run git push -u origin main
+  info "Pushing to origin ${CURRENT_BRANCH}..."
+  run git push -u origin "$CURRENT_BRANCH"
   success "Pushed to ${OPT_GIT_REMOTE}"
 else
-  info "No --git-remote supplied — skipping remote add / push."
+  info "No --git-remote supplied, skipping remote add / push."
   info "When ready, run:"
   echo "    git remote add origin git@github.com:<org>/${OPT_PROJECT_SLUG}.git"
-  echo "    git push -u origin main"
+  echo "    git push -u origin ${CURRENT_BRANCH}"
 fi
 
 # ── done ──────────────────────────────────────────────────────────────────────
