@@ -1,4 +1,4 @@
-"""Example module — replace with real code."""
+"""Example module. Replace with real code."""
 
 
 def hello(name: str) -> str:

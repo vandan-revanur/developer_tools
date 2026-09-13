@@ -1,4 +1,4 @@
-"""Unit tests for example module — replace with real tests."""
+"""Unit tests for example module. Replace with real tests."""
 
 from {{cookiecutter.package_name}}.example import hello
 

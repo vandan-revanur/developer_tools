@@ -26,7 +26,7 @@ repos:
   # pytest-testmon (pre-commit):
   #   Coverage-based: tracks which source lines each test executed.
   #   On re-run, skips tests whose covered lines haven't changed.
-  #   NOTE: incompatible with -n (xdist) — runs serially on affected tests only.
+  #   NOTE: incompatible with -n (xdist), runs serially on affected tests only.
   #
   #   First run (fresh clone): full suite once to build .testmondata DB.
   #   All subsequent runs: only affected tests.

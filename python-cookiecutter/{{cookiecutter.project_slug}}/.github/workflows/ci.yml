@@ -6,9 +6,9 @@ on:
   pull_request:
 
 jobs:
-  # ── Job 1: lint (fast — blocks everything else if it fails) ──────────────────
+  # --- Job 1: lint (fast, blocks everything else if it fails) -----------------
   # Runs pre-commit hooks directly so CI uses the exact same ruff version and
-  # config as local development — no drift between the two.
+  # config as local development, no drift between the two.
   # SKIP the pytest hooks (testmon/xdist): those run in the dedicated test jobs.
   lint:
     name: Lint & format (pre-commit)
